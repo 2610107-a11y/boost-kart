@@ -645,7 +645,7 @@ else turn=steer*2.2*lo*(1-.45*a);
 if(vf<0)turn=-turn;pl.h-=turn*dt}
 pl.steerV+=(steer-pl.steerV)*Math.min(1,10*dt);
 fx=Math.sin(pl.h);fz=Math.cos(pl.h);const rx=-fz,rz=fx;vf=pl.vx*fx+pl.vz*fz;let vl=pl.vx*rx+pl.vz*rz;
-const boosting=pl.boostT>0,mini=pl.miniT>0;let vmax=boosting?BOOSTV:mini?MAXV+12:MAXV;if(pl.off)vmax*=boosting?.75:.5;
+const boosting=pl.boostT>0,mini=pl.miniT>0;let vmax=(boosting?BOOSTV:mini?MAXV+12:MAXV)+(pl.rb||0);if(pl.off)vmax*=boosting?.75:.5;
 if(boosting&&vf<vmax)vf+=80*dt;else if(mini&&vf<vmax)vf+=55*dt;
 if(inp.up&&!inp.down){if(vf<vmax)vf+=ACC*(1-.5*Math.max(0,vf)/vmax)*dt*(pl.drift?1-Math.abs(vl)/Math.max(1,Math.hypot(vf,vl)):1)}
 else if(inp.down){if(vf>0)vf-=BRAKE*dt;else if(vf>-REV)vf-=16*dt}
@@ -924,6 +924,7 @@ if(state==='count'){if(mp.go)cdT=Math.max(0,3-(mp.go-netNow())/1000);else cdT+=d
 if(n!==lastBeep&&n<3){lastBeep=n;msg(String(3-n),.9);tone(520,.18,'square',.15)}
 if(cdT>=3){state='race';raceT=mp.go?Math.max(0,(netNow()-mp.go)/1000):0;lastBeep=3;msg('GO!',.9);tone(1040,.45,'square',.16);if(startOK)giveStart()}
 const intro=1-Math.min(1,cdT/2.6);chase(dt,intro*intro*(3-2*intro));placeKart(plK,pl.x,pl.y,pl.z,pl.h,0,0,0,0);ghostPose();updRemote(dt);sendRace();hud();return}
+pl.rb=0;if(mp.go&&state==='race'&&!pl.done){const i=multiStand().findIndex(r=>r.me);if(i>0)pl.rb=i*2/KMH}
 const n=Math.max(1,Math.ceil(dt/.011)),h=dt/n;
 for(let k=0;k<n;k++){raceT+=h;stepPlayer(h);if(!pl.done&&raceT>=nextRec){rec.push(Math.round(pl.x*10)/10,Math.round(pl.z*10)/10,Math.round(pl.h*100)/100);nextRec+=.05}}
 if(state==='race'){const fwd=Math.sin(pl.h)*TX[pl.idx]+Math.cos(pl.h)*TZ[pl.idx];wrongT=fwd<-.35&&Math.abs(pl.vf)>4?wrongT+dt:0;$('#warn').textContent=wrongT>.8?'역주행!':''}else $('#warn').textContent='';
