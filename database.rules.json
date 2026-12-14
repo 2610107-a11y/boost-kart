@@ -24,7 +24,7 @@
         "peers": {
           "$peer": {
             ".write": "auth != null && (!data.exists() || data.child('by').val() === auth.uid)",
-            ".validate": "!newData.exists() || (newData.child('by').val() === auth.uid && newData.hasChildren(['by', 'p']))"
+            ".validate": "!newData.exists() || (newData.child('by').val() === auth.uid)"
           }
         }
       }

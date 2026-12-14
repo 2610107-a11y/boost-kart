@@ -819,7 +819,7 @@ const hostPeer=()=>peersNow().find(p=>p.presence&&p.presence.h===1&&!p.sameTab)|
 function mpMsg(t){$('#mMsg').textContent=t}
 async function initRoom(){const cl=window.claude;if(!cl||typeof cl.use!=='function'){mp.state='off';renderMulti();return}try{mp.room=await cl.use('room')}catch(e){}mp.state=mp.room?'ready':'off';renderMulti()}
 async function enterRoom(code,asHost){if(!mp.room)return;mpMsg(asHost?'방을 만드는 중…':'방에 들어가는 중…');let R;
-try{R=await mp.room.join('kart-'+code)}catch(e){console.warn('방 연결 실패',e);mpMsg(e&&e.code==='not_permitted'?'이 계정으로는 멀티플레이 방을 쓸 수 없어요.':'방에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.');return}
+try{R=await mp.room.join('kart-'+code)}catch(e){console.warn('방 연결 실패',e);mpMsg(e&&e.code==='not_permitted'?'이 계정으로는 멀티플레이 방을 쓸 수 없어요.':'방에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.'+(e&&e.code?' ('+e.code+')':''));return}
 mp.R=R;mp.code=code;mp.host=asHost;mp.lastGo=0;mp.go=0;mp.spect=false;mp.joinT=performance.now();
 try{await R.presence(Object.assign({n:myNick(),c:set.liv,h:asHost?1:0,ph:'lobby'},asHost?{trk:set.track,lp:set.laps,go:0}:{}))}catch(e){}
 mp.un.push(R.onPeers(onPeersChange,()=>{mpMsg('방 연결이 끊겼어요.');leaveRoom(true)}));
