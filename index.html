@@ -925,7 +925,7 @@ if(state==='count'){if(mp.go)cdT=Math.max(0,3-(mp.go-netNow())/1000);else cdT+=d
 if(n!==lastBeep&&n<3){lastBeep=n;msg(String(3-n),.9);tone(520,.18,'square',.15)}
 if(cdT>=3){state='race';raceT=mp.go?Math.max(0,(netNow()-mp.go)/1000):0;lastBeep=3;msg('GO!',.9);tone(1040,.45,'square',.16);if(startOK)giveStart()}
 const intro=1-Math.min(1,cdT/2.6);chase(dt,intro*intro*(3-2*intro));placeKart(plK,pl.x,pl.y,pl.z,pl.h,0,0,0,0);ghostPose();updRemote(dt);sendRace();hud();return}
-pl.rb=0;if(mp.go&&state==='race'&&!pl.done){const i=multiStand().findIndex(r=>r.me);if(i>0)pl.rb=i*2/KMH}
+pl.rb=0;if(mp.go&&state==='race'&&!pl.done){const i=multiStand().findIndex(r=>r.me);if(i>0)pl.rb=i*5/KMH}
 const n=Math.max(1,Math.ceil(dt/.011)),h=dt/n;
 for(let k=0;k<n;k++){raceT+=h;stepPlayer(h);if(!pl.done&&raceT>=nextRec){rec.push(Math.round(pl.x*10)/10,Math.round(pl.z*10)/10,Math.round(pl.h*100)/100);nextRec+=.05}}
 if(state==='race'){const fwd=Math.sin(pl.h)*TX[pl.idx]+Math.cos(pl.h)*TZ[pl.idx];wrongT=fwd<-.35&&Math.abs(pl.vf)>4?wrongT+dt:0;$('#warn').textContent=wrongT>.8?'역주행!':''}else $('#warn').textContent='';
