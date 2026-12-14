@@ -93,18 +93,18 @@ input{font:700 16px "Gothic A1",sans-serif;min-height:44px;padding:8px 12px;bord
 #tm{font-size:clamp(28px,5.4vw,42px);line-height:1.05}
 #tgt,#laps{font:800 13px/1.5 "Gothic A1",sans-serif}
 #mini{width:clamp(104px,19vw,180px);height:auto;margin-top:4px}
-.bl{position:absolute;left:16px;bottom:14px;width:min(320px,44vw)}
-.slots{display:flex;gap:8px;align-items:flex-end;margin-bottom:8px}
+.bc{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(360px,62vw);text-align:center}
+.slots{display:flex;gap:8px;align-items:flex-end;justify-content:center;margin-bottom:8px;position:relative}
 .slots i{width:46px;height:46px;border:3px solid #fff;border-radius:12px;background:rgba(0,0,0,.35) center/62% no-repeat;box-shadow:0 2px 0 rgba(0,0,0,.45)}
 .slots i.on{background-color:var(--acc);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M12 1c1 4.5 7 6.5 7 13a7 7 0 0 1-14 0c0-3.4 2-5.6 3.4-7.6.2 2.3 1.2 3.4 2.4 3.6C10.6 6.6 10.8 3.6 12 1z'/%3E%3C/svg%3E")}
-.slots small{font:800 12px "Gothic A1",sans-serif;margin-left:4px}
+.slots small{font:800 12px "Gothic A1",sans-serif;position:absolute;left:calc(50% + 60px);bottom:2px;white-space:nowrap}
 .gauge{height:18px;border:3px solid #fff;border-radius:10px;background:rgba(0,0,0,.4);overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.45)}
 #gf{height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#ff6a00)}
 .gauge.full #gf{animation:blink .4s steps(2) infinite}
 @keyframes blink{50%{filter:brightness(1.6)}}
-.br{position:absolute;right:18px;bottom:8px;text-align:right;line-height:1}
-#sp{font-weight:400;font-size:clamp(54px,11vw,96px)}
-.br span{font-size:20px;margin-left:4px}
+.spd{margin-top:6px;line-height:1}
+#sp{font-weight:400;font-size:clamp(40px,8vw,66px)}
+.spd span{font-size:18px;margin-left:4px}
 #msg,#sub,#split,#warn{position:absolute;left:0;right:0;text-align:center}
 #msg{top:24%;font-size:clamp(56px,13vw,128px);line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.35)}
 #sub{top:42%;font-size:clamp(24px,5vw,40px);color:#ffd23f}
@@ -113,13 +113,12 @@ input{font:700 16px "Gothic A1",sans-serif;min-height:44px;padding:8px 12px;bord
 #warn{top:62%;font-size:clamp(22px,4.5vw,34px);color:#ff4a3d}
 .pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.35);opacity:0}to{transform:none;opacity:1}}
-body.touch .bl{bottom:104px}body.touch .br{bottom:180px}
+body.touch .bc{bottom:178px;width:min(260px,58vw)}body.touch .slots small{display:none}body.touch .slots i{width:34px;height:34px;border-radius:9px}body.touch .gauge{height:14px}body.touch #sp{font-size:36px}
 </style>
 <div id="hud" hidden>
   <div class="tl"><div class="lap">LAP <b id="lp">1</b>/<span id="lpn">3</span></div><div id="lt">00:00.00</div><div id="trk"></div><div id="mrank" style="font-size:clamp(22px,4vw,30px);color:#ffd23f;margin-top:4px"></div></div>
   <div class="tr"><div id="tm">00:00.00</div><div id="tgt"></div><div id="laps"></div><canvas id="mini" width="320" height="320"></canvas></div>
-  <div class="bl"><div class="slots"><i id="s1"></i><i id="s2"></i><small>Ctrl / X</small></div><div class="gauge" id="gg"><div id="gf"></div></div></div>
-  <div class="br"><b id="sp">0</b><span>km/h</span></div>
+  <div class="bc"><div class="slots"><i id="s1"></i><i id="s2"></i><small>Ctrl / X</small></div><div class="gauge" id="gg"><div id="gf"></div></div><div class="spd"><b id="sp">0</b><span>km/h</span></div></div>
   <div id="msg"></div><div id="sub"></div><div id="split"></div><div id="warn"></div>
 </div>
 
@@ -583,8 +582,8 @@ function upPress(){
 if(state==='count'){startOK=cdT>2.62&&cdT<3;return}
 if(state!=='race'||pl.done)return;
 if(raceT<.15&&!pl.gotStart){giveStart();return}
-if(raceT-pl.dEnd<.5&&pl.lastD>.3&&pl.boostT<=0){pl.miniT=.7;pl.dEnd=-9;sub('순간 부스터!');sfxWhoosh(.35,.18)}}
-function giveStart(){pl.gotStart=true;pl.miniT=1.2;pl.vx+=Math.sin(pl.h)*14;pl.vz+=Math.cos(pl.h)*14;sub('출발 부스터!');sfxWhoosh(.5,.25)}
+if(raceT-pl.dEnd<.5&&pl.lastD>.3&&pl.boostT<=0){pl.miniT=.7;pl.dEnd=-9;sfxWhoosh(.35,.18)}}
+function giveStart(){pl.gotStart=true;pl.miniT=1.2;pl.vx+=Math.sin(pl.h)*14;pl.vz+=Math.cos(pl.h)*14;sfxWhoosh(.5,.25)}
 function useBoost(){if(state!=='race'||pl.boost<=0||pl.done)return;pl.boost--;pl.boostT=2.3;pl.vx+=Math.sin(pl.h)*6;pl.vz+=Math.cos(pl.h)*6;camShake=.22;sfxWhoosh(.9,.35)}
 function respawn(){if(state!=='race'||pl.done)return;const i=nearAny(pl.x,pl.z,pl.y);pl.idx=i;pl.x=PX[i];pl.z=PZ[i];pl.y=PY[i];pl.h=TH[i];pl.vx=pl.vz=0;pl.drift=false;camYaw=pl.h;skidCut('p0');skidCut('p1')}
 
@@ -648,7 +647,7 @@ const sd=steer*pl.dd,pw=Math.max(0,pl.pow||0),tg=!pl.drift?13:inp.drift?DP.G:sd<
 const nl=vl*Math.exp(-pl.grip*dt),lost=Math.abs(vl)-Math.abs(nl);vf+=lost*(pl.drift?.4:.32)*(vf>=0?1:-1);vl=nl;
 if(pl.drift&&vf>0){const s=Math.abs(vl)/Math.max(1,Math.hypot(vf,vl));vf-=(14+(!inp.drift&&steer*pl.dd<-.3?16:0))*s*dt}
 if(racing){if(pl.drift)pl.gauge+=(Math.abs(vl)*1.6+7)*dt*(pl.off?.3:1);else{if(Math.abs(vl)>5)pl.gauge+=Math.abs(vl)*.4*dt;if(vf>15&&!pl.off&&pl.boostT<=0)pl.gauge+=4.5*Math.min(1,vf/MAXV)*dt}
-if(pl.gauge>=100){if(pl.boost<2){pl.boost++;pl.gauge=0;sub('부스터 충전!',.9);tone(880,.12,'square',.12);tone(1320,.18,'square',.12,.1)}else pl.gauge=100}}
+if(pl.gauge>=100){if(pl.boost<2){pl.boost++;pl.gauge=0;tone(880,.12,'square',.12);tone(1320,.18,'square',.12,.1)}else pl.gauge=100}}
 pl.boostT=Math.max(0,pl.boostT-dt);pl.miniT=Math.max(0,pl.miniT-dt);
 pl.vx=fx*vf+rx*vl;pl.vz=fz*vf+rz*vl;
 {const sp=Math.hypot(pl.vx,pl.vz),cap=vmax+2;if(sp>cap){const k=Math.max(cap,sp-30*dt)/sp;pl.vx*=k;pl.vz*=k;vf*=k;vl*=k}}
