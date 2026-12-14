@@ -562,7 +562,7 @@ const touchMode=matchMedia('(pointer:coarse)').matches;if(touchMode)document.bod
 
 function resetRun(){LAPS=set.laps;best=store.get(recKey(),null);
 const sm=sampleAt(-12);
-Object.assign(pl,{x:sm.x,z:sm.z,y:sm.y,h:sm.h,vx:0,vz:0,vf:0,vl:0,drift:false,dd:0,dT:0,grip:13,gauge:0,boost:0,boostT:0,miniT:0,dEnd:-9,lastD:0,idx:sm.i,laps:-1,lat:0,cp:0,cps:[],lapStart:0,lapTimes:[],done:false,time:0,off:false,steerV:0,auto:pl.auto||false,gotStart:false,prevSh:false,prevC:false,block:false,pow:0,hold:0,retired:false,rb:0,swD:0,swT:0,swK:0});
+Object.assign(pl,{x:sm.x,z:sm.z,y:sm.y,h:sm.h,vx:0,vz:0,vf:0,vl:0,drift:false,dd:0,dT:0,grip:13,gauge:0,boost:0,boostT:0,miniT:0,dEnd:-9,lastD:0,idx:sm.i,laps:-1,lat:0,cp:0,cps:[],lapStart:0,lapTimes:[],done:false,time:0,off:false,steerV:0,auto:pl.auto||false,gotStart:false,prevSh:false,prevC:false,block:false,pow:0,hold:0,retired:false,rb:0,swD:0,swT:0,swK:0,shT:-9});
 camYaw=pl.h;rec=[];nextRec=0;gh.idx=sm.i;
 skidClear();for(const p of parts)p.l=0;raceT=0;cdT=0;startOK=false;resTimer=0;wrongT=0;lastBeep=-1;
 placeKart(plK,pl.x,pl.y,pl.z,pl.h,0,0,0,0);ghK.root.visible=false;
@@ -570,9 +570,10 @@ for(const id of ['#laps','#warn','#sub','#msg','#split'])$(id).textContent='';
 $('#lpn').textContent=LAPS;$('#trk').textContent=`${cur.name} · ${cur.country}`;$('#tgt').textContent=best?`최고 ${ft(best.total)}`:'첫 기록에 도전!'}
 
 /* ---------- 입력 ---------- */
+let lastLR='right';
 const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ShiftLeft:'drift',ShiftRight:'drift',KeyZ:'drift'};
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.code==='Escape'&&!$('#detail').hidden){closeDetail();return}if(e.code==='Escape'&&!$('#multi').hidden){$('#mBack').click();return}const k=KM[e.code];
-if(k){keys[k]=1;e.preventDefault();if(k==='up'&&!e.repeat)upPress()}
+if(k){keys[k]=1;if((k==='left'||k==='right')&&!e.repeat)lastLR=k;e.preventDefault();if(k==='up'&&!e.repeat)upPress()}
 if((e.code==='ControlLeft'||e.code==='ControlRight'||e.code==='KeyX')&&!e.repeat){e.preventDefault();useBoost()}
 if(e.code==='KeyR'&&!e.repeat&&!e.ctrlKey&&!e.metaKey)respawn();
 if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat)togglePause();
@@ -583,7 +584,7 @@ addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!mp.go&&(state==='race'||state==='count'))togglePause()});
 for(const b of document.querySelectorAll('#touch button')){const k=b.dataset.k;
-const on=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');if(k==='boost')useBoost();else if(k==='up2')upPress();else keys[k]=1};
+const on=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');if(k==='boost')useBoost();else if(k==='up2')upPress();else{keys[k]=1;if(k==='left'||k==='right')lastLR=k}};
 const off=()=>{b.classList.remove('on');if(k in keys)keys[k]=0};
 b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)}
 
@@ -628,16 +629,16 @@ const lim=pl.done?26:VA[pl.idx]*1.0;const kh=Math.abs(KH[W(pl.idx+12)]);
 return{steer:clamp(-err*3,-1,1),up:Math.abs(pl.vf)<lim?1:0,down:Math.abs(pl.vf)>lim+6?1:0,drift:pl.auto!=='novice'&&!pl.done&&kh>.03&&pl.vf>26?1:0}}
 function stepPlayer(dt){
 const racing=state==='race'&&!pl.done;
-let inp;if(pl.done||pl.auto)inp=autoInput();else if(racing)inp={steer:keys.right-keys.left,up:touchMode?(keys.down?0:1):keys.up,down:keys.down,drift:keys.drift};else inp={steer:0,up:0,down:0,drift:0};
+let inp;if(pl.done||pl.auto)inp=autoInput();else if(racing)inp={steer:keys.left&&keys.right?(lastLR==='right'?1:-1):keys.right-keys.left,up:touchMode?(keys.down?0:1):keys.up,down:keys.down,drift:keys.drift};else inp={steer:0,up:0,down:0,drift:0};
 const steer=inp.steer;
 let fx=Math.sin(pl.h),fz=Math.cos(pl.h);let vf=pl.vx*fx+pl.vz*fz;
-const press=inp.drift&&!pl.prevSh;pl.prevSh=inp.drift;if(!inp.drift){pl.block=false;pl.swD=0}
+const press=inp.drift&&!pl.prevSh;pl.prevSh=inp.drift;if(press)pl.shT=raceT;if(!inp.drift){pl.block=false;pl.swD=0}
 const ctr=pl.drift&&steer*pl.dd<-.3,cPress=ctr&&!pl.prevC;pl.prevC=ctr;
 const endDrift=()=>{pl.drift=false;pl.dEnd=raceT;pl.lastD=pl.dT};
 const cutDrift=(k,tr,g)=>{let v1=pl.vx*Math.sin(pl.h)+pl.vz*Math.cos(pl.h),v2=-pl.vx*Math.cos(pl.h)+pl.vz*Math.sin(pl.h);const cut=v2*k;v2-=cut;v1+=Math.abs(cut)*tr;pl.vx=Math.sin(pl.h)*v1-Math.cos(pl.h)*v2;pl.vz=Math.cos(pl.h)*v1+Math.sin(pl.h)*v2;pl.vl=v2;pl.grip=g;endDrift()};
-if(pl.drift){const sl0=Math.abs(Math.atan2(pl.vl||0,Math.max(1,Math.abs(vf))));if(ctr&&inp.drift&&(press||cPress)){cutDrift(.85,.5,13);pl.block=true;pl.swD=Math.sign(steer);pl.swT=raceT;camShake=.12;tone(240,.08,'square',.08)}else if(cPress&&!inp.drift&&sl0<.28){cutDrift(.6,.4,10);tone(300,.06,'square',.06)}}
+if(pl.drift){const sl0=Math.abs(Math.atan2(pl.vl||0,Math.max(1,Math.abs(vf))));if(ctr&&inp.drift&&(press||cPress)){if(sl0<.28){cutDrift(.6,.4,10);pl.swK=1;tone(300,.06,'square',.06)}else{cutDrift(.85,.5,13);pl.block=true;pl.shT=-9;pl.swD=Math.sign(steer);pl.swT=raceT;camShake=.12;tone(240,.08,'square',.08)}}else if(cPress&&!inp.drift&&sl0<.28){cutDrift(.6,.4,10);tone(300,.06,'square',.06)}else if(press&&!ctr){pl.hold=0;pl.pow=1;pl.h-=pl.dd*.03}}
 if(pl.block&&pl.swD&&inp.drift&&steer*pl.swD>.3&&raceT-pl.swT>.14){pl.block=false;pl.swD=0;pl.swK=1}
-if(inp.drift&&!pl.drift&&!pl.block&&Math.abs(steer)>.3&&vf>16){pl.drift=true;pl.dd=Math.sign(steer);pl.dT=0;pl.hold=0;pl.pow=1;pl.h-=pl.dd*(pl.swK?.09:.05);pl.swK=0}
+if((inp.drift||raceT-pl.shT<.12)&&!pl.drift&&!pl.block&&Math.abs(steer)>.3&&vf>16){pl.drift=true;pl.dd=Math.sign(steer);pl.dT=0;pl.hold=0;pl.pow=1;pl.h-=pl.dd*(pl.swK?.09:.05);pl.swK=0;pl.shT=-9}
 if(pl.drift){const sl=Math.abs(Math.atan2(pl.vl||0,Math.max(1,Math.abs(vf))));if(inp.drift){pl.hold+=dt;pl.pow=1}else pl.pow-=dt/(steer*pl.dd<-.3?1.8:Math.min(1.3,Math.max(.15,pl.hold*1.6)));
 if(vf<9||(pl.pow<=0&&(sl<.1||pl.hold<.3)))endDrift()}
 if(Math.abs(vf)>.5){const a=Math.min(1,Math.abs(vf)/MAXV),lo=Math.min(1,Math.abs(vf)/12);let turn;
