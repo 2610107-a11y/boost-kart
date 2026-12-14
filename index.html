@@ -562,7 +562,7 @@ const touchMode=matchMedia('(pointer:coarse)').matches;if(touchMode)document.bod
 
 function resetRun(){LAPS=set.laps;best=store.get(recKey(),null);
 const sm=sampleAt(-12);
-Object.assign(pl,{x:sm.x,z:sm.z,y:sm.y,h:sm.h,vx:0,vz:0,vf:0,vl:0,drift:false,dd:0,dT:0,grip:13,gauge:0,boost:0,boostT:0,miniT:0,dEnd:-9,lastD:0,idx:sm.i,laps:-1,lat:0,cp:0,cps:[],lapStart:0,lapTimes:[],done:false,time:0,off:false,steerV:0,auto:pl.auto||false,gotStart:false,prevSh:false,prevC:false,block:false,pow:0,hold:0,retired:false,rb:0});
+Object.assign(pl,{x:sm.x,z:sm.z,y:sm.y,h:sm.h,vx:0,vz:0,vf:0,vl:0,drift:false,dd:0,dT:0,grip:13,gauge:0,boost:0,boostT:0,miniT:0,dEnd:-9,lastD:0,idx:sm.i,laps:-1,lat:0,cp:0,cps:[],lapStart:0,lapTimes:[],done:false,time:0,off:false,steerV:0,auto:pl.auto||false,gotStart:false,prevSh:false,prevC:false,block:false,pow:0,hold:0,retired:false,rb:0,swD:0,swT:0,swK:0});
 camYaw=pl.h;rec=[];nextRec=0;gh.idx=sm.i;
 skidClear();for(const p of parts)p.l=0;raceT=0;cdT=0;startOK=false;resTimer=0;wrongT=0;lastBeep=-1;
 placeKart(plK,pl.x,pl.y,pl.z,pl.h,0,0,0,0);ghK.root.visible=false;
@@ -631,14 +631,15 @@ const racing=state==='race'&&!pl.done;
 let inp;if(pl.done||pl.auto)inp=autoInput();else if(racing)inp={steer:keys.right-keys.left,up:touchMode?(keys.down?0:1):keys.up,down:keys.down,drift:keys.drift};else inp={steer:0,up:0,down:0,drift:0};
 const steer=inp.steer;
 let fx=Math.sin(pl.h),fz=Math.cos(pl.h);let vf=pl.vx*fx+pl.vz*fz;
-const press=inp.drift&&!pl.prevSh;pl.prevSh=inp.drift;if(!inp.drift)pl.block=false;
+const press=inp.drift&&!pl.prevSh;pl.prevSh=inp.drift;if(!inp.drift){pl.block=false;pl.swD=0}
 const ctr=pl.drift&&steer*pl.dd<-.3,cPress=ctr&&!pl.prevC;pl.prevC=ctr;
 const endDrift=()=>{pl.drift=false;pl.dEnd=raceT;pl.lastD=pl.dT};
 const cutDrift=(k,tr,g)=>{let v1=pl.vx*Math.sin(pl.h)+pl.vz*Math.cos(pl.h),v2=-pl.vx*Math.cos(pl.h)+pl.vz*Math.sin(pl.h);const cut=v2*k;v2-=cut;v1+=Math.abs(cut)*tr;pl.vx=Math.sin(pl.h)*v1-Math.cos(pl.h)*v2;pl.vz=Math.cos(pl.h)*v1+Math.sin(pl.h)*v2;pl.vl=v2;pl.grip=g;endDrift()};
-if(pl.drift){const sl0=Math.abs(Math.atan2(pl.vl||0,Math.max(1,Math.abs(vf))));if(ctr&&inp.drift&&(press||cPress)){cutDrift(.85,.5,13);pl.block=true;camShake=.12;tone(240,.08,'square',.08)}else if(cPress&&!inp.drift&&sl0<.28){cutDrift(.6,.4,10);tone(300,.06,'square',.06)}}
-if(inp.drift&&!pl.drift&&!pl.block&&Math.abs(steer)>.3&&vf>16){pl.drift=true;pl.dd=Math.sign(steer);pl.dT=0;pl.hold=0;pl.pow=1;pl.h-=pl.dd*.05}
-if(pl.drift){const sl=Math.abs(Math.atan2(pl.vl||0,Math.max(1,Math.abs(vf))));if(inp.drift){pl.hold+=dt;pl.pow=1}else pl.pow-=dt/(steer*pl.dd<-.3?1.8:pl.hold<.2?.45:1.3);
-if(vf<9||(pl.pow<=0&&sl<.1))endDrift()}
+if(pl.drift){const sl0=Math.abs(Math.atan2(pl.vl||0,Math.max(1,Math.abs(vf))));if(ctr&&inp.drift&&(press||cPress)){cutDrift(.85,.5,13);pl.block=true;pl.swD=Math.sign(steer);pl.swT=raceT;camShake=.12;tone(240,.08,'square',.08)}else if(cPress&&!inp.drift&&sl0<.28){cutDrift(.6,.4,10);tone(300,.06,'square',.06)}}
+if(pl.block&&pl.swD&&inp.drift&&steer*pl.swD>.3&&raceT-pl.swT>.14){pl.block=false;pl.swD=0;pl.swK=1}
+if(inp.drift&&!pl.drift&&!pl.block&&Math.abs(steer)>.3&&vf>16){pl.drift=true;pl.dd=Math.sign(steer);pl.dT=0;pl.hold=0;pl.pow=1;pl.h-=pl.dd*(pl.swK?.09:.05);pl.swK=0}
+if(pl.drift){const sl=Math.abs(Math.atan2(pl.vl||0,Math.max(1,Math.abs(vf))));if(inp.drift){pl.hold+=dt;pl.pow=1}else pl.pow-=dt/(steer*pl.dd<-.3?1.8:Math.min(1.3,Math.max(.15,pl.hold*1.6)));
+if(vf<9||(pl.pow<=0&&(sl<.1||pl.hold<.3)))endDrift()}
 if(Math.abs(vf)>.5){const a=Math.min(1,Math.abs(vf)/MAXV),lo=Math.min(1,Math.abs(vf)/12);let turn;
 if(pl.drift){const ct=steer*pl.dd<-.3?Math.min(1,Math.abs(Math.atan2(pl.vl||0,Math.max(1,Math.abs(vf))))/.25):1;turn=(pl.dd*(inp.drift?.62:.36*Math.max(0,pl.pow))+steer*.48*ct)*DP.K*lo*(1-.2*a);pl.dT+=dt;const sl=Math.atan2(pl.vl,Math.abs(vf));if(Math.abs(sl)>.8&&Math.sign(turn)===-Math.sign(sl))turn*=Math.max(0,1-(Math.abs(sl)-.8)*4)}
 else turn=steer*2.2*lo*(1-.45*a);
@@ -652,7 +653,7 @@ else if(inp.down){if(vf>0)vf-=BRAKE*dt;else if(vf>-REV)vf-=16*dt}
 else vf-=Math.sign(vf)*Math.min(Math.abs(vf),8*dt);
 if(!pl.drift&&vf>20){const a=vf/MAXV;vf-=Math.abs(steer)*a*a*6*dt}
 if(vf>vmax)vf=Math.max(vmax,vf-(pl.off?45:18)*dt);
-const sd=steer*pl.dd,pw=Math.max(0,pl.pow||0),tg=!pl.drift?13:inp.drift?DP.G:sd<-.3?2.6+(1-pw)*5:3.4+(1-pw)*9.6;pl.grip+=(tg-pl.grip)*Math.min(1,(pl.drift?(tg<pl.grip?14:3):3.2)*dt);
+const sd=steer*pl.dd,pw=Math.max(0,pl.pow||0),shortD=pl.drift&&!inp.drift&&pl.hold<.3,tg=!pl.drift?13:inp.drift?DP.G:shortD?11:sd<-.3?2.6+(1-pw)*5:3.4+(1-pw)*9.6;pl.grip+=(tg-pl.grip)*Math.min(1,(shortD?10:pl.drift?(tg<pl.grip?14:3):3.2)*dt);
 const nl=vl*Math.exp(-pl.grip*dt),lost=Math.abs(vl)-Math.abs(nl);vf+=lost*(pl.drift?.4:.32)*(vf>=0?1:-1);vl=nl;
 if(pl.drift&&vf>0){const s=Math.abs(vl)/Math.max(1,Math.hypot(vf,vl));vf-=(14+(!inp.drift&&steer*pl.dd<-.3?16:0))*s*dt}
 if(racing){if(pl.drift)pl.gauge+=(Math.abs(vl)*1.6+7)*dt*(pl.off?.3:1);else{if(Math.abs(vl)>5)pl.gauge+=Math.abs(vl)*.4*dt;if(vf>15&&!pl.off&&pl.boostT<=0)pl.gauge+=4.5*Math.min(1,vf/MAXV)*dt}
