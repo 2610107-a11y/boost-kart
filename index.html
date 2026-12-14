@@ -593,7 +593,7 @@ if(state!=='race'||pl.done)return;
 if(raceT<.15&&!pl.gotStart){giveStart();return}
 if(raceT-pl.dEnd<.5&&pl.lastD>.3&&pl.boostT<=0){pl.miniT=.7;pl.dEnd=-9;sfxWhoosh(.35,.18)}}
 function giveStart(){pl.gotStart=true;pl.miniT=1.2;pl.vx+=Math.sin(pl.h)*14;pl.vz+=Math.cos(pl.h)*14;sfxWhoosh(.5,.25)}
-function useBoost(){if(state!=='race'||pl.boost<=0||pl.done)return;pl.boost--;pl.boostT=2.3;pl.vx+=Math.sin(pl.h)*6;pl.vz+=Math.cos(pl.h)*6;camShake=.22;sfxWhoosh(.9,.35)}
+function useBoost(){if(state!=='race'||pl.boost<=0||pl.done||pl.boostT>0)return;pl.boost--;pl.boostT=2.3;pl.vx+=Math.sin(pl.h)*6;pl.vz+=Math.cos(pl.h)*6;camShake=.22;sfxWhoosh(.9,.35)}
 function respawn(){if(state!=='race'||pl.done)return;const i=nearAny(pl.x,pl.z,pl.y);pl.idx=i;pl.x=PX[i];pl.z=PZ[i];pl.y=PY[i];pl.h=TH[i];pl.vx=pl.vz=0;pl.drift=false;camYaw=pl.h;skidCut('p0');skidCut('p1')}
 
 /* ---------- 사운드 ---------- */
