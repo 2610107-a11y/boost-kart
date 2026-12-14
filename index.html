@@ -229,11 +229,12 @@ function mk(id,v,isMe){return Object.freeze({peer:id,by:(v&&v.by)||null,isMe:isM
 function emit(j,l,u){var ps=Array.from(peers.values());hs.forEach(function(h){try{h({peers:ps,joined:j,left:l,updated:u})}catch(e){console.error(e)}})}
 peers.set(tab,mk(tab,{by:uid,p:mine},true));
 await me.onDisconnect().remove();
-await me.set({by:uid,p:{},t:firebase.database.ServerValue.TIMESTAMP});
+function pv(){return Object.keys(mine).length?mine:{on:1}}
+await me.set({by:uid,p:pv(),t:firebase.database.ServerValue.TIMESTAMP});
 var add=function(s){if(s.key===tab)return;var had=peers.has(s.key),p=mk(s.key,s.val(),false);peers.set(s.key,p);emit(had?[]:[p],[],had?[p]:[])};
 var rem=function(s){if(s.key===tab)return;var p=peers.get(s.key);if(p){peers.delete(s.key);emit([],[p],[])}};
 base.on('child_added',add);base.on('child_changed',add);base.on('child_removed',rem);
-function flush(){timer=0;me.set({by:uid,p:mine,t:firebase.database.ServerValue.TIMESTAMP}).catch(function(){})}
+function flush(){timer=0;me.set({by:uid,p:pv(),t:firebase.database.ServerValue.TIMESTAMP}).catch(function(e){console.warn('방 상태 전송 실패',e)})}
 return{name:name,
 presence:async function(patch){for(var k in patch){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]}peers.set(tab,mk(tab,{by:uid,p:mine},true));emit([],[],[peers.get(tab)]);if(!timer)timer=setTimeout(flush,33)},
 peers:function(){return Array.from(peers.values())},
@@ -818,7 +819,7 @@ const hostPeer=()=>peersNow().find(p=>p.presence&&p.presence.h===1&&!p.sameTab)|
 function mpMsg(t){$('#mMsg').textContent=t}
 async function initRoom(){const cl=window.claude;if(!cl||typeof cl.use!=='function'){mp.state='off';renderMulti();return}try{mp.room=await cl.use('room')}catch(e){}mp.state=mp.room?'ready':'off';renderMulti()}
 async function enterRoom(code,asHost){if(!mp.room)return;mpMsg(asHost?'방을 만드는 중…':'방에 들어가는 중…');let R;
-try{R=await mp.room.join('kart-'+code)}catch(e){mpMsg(e&&e.code==='not_permitted'?'이 계정으로는 멀티플레이 방을 쓸 수 없어요.':'방에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.');return}
+try{R=await mp.room.join('kart-'+code)}catch(e){console.warn('방 연결 실패',e);mpMsg(e&&e.code==='not_permitted'?'이 계정으로는 멀티플레이 방을 쓸 수 없어요.':'방에 연결하지 못했어요. 잠시 뒤 다시 해 주세요.');return}
 mp.R=R;mp.code=code;mp.host=asHost;mp.lastGo=0;mp.go=0;mp.spect=false;mp.joinT=performance.now();
 try{await R.presence(Object.assign({n:myNick(),c:set.liv,h:asHost?1:0,ph:'lobby'},asHost?{trk:set.track,lp:set.laps,go:0}:{}))}catch(e){}
 mp.un.push(R.onPeers(onPeersChange,()=>{mpMsg('방 연결이 끊겼어요.');leaveRoom(true)}));
