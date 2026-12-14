@@ -562,7 +562,7 @@ const touchMode=matchMedia('(pointer:coarse)').matches;if(touchMode)document.bod
 
 function resetRun(){LAPS=set.laps;best=store.get(recKey(),null);
 const sm=sampleAt(-12);
-Object.assign(pl,{x:sm.x,z:sm.z,y:sm.y,h:sm.h,vx:0,vz:0,vf:0,vl:0,drift:false,dd:0,dT:0,grip:13,gauge:0,boost:0,boostT:0,miniT:0,dEnd:-9,lastD:0,idx:sm.i,laps:-1,lat:0,cp:0,cps:[],lapStart:0,lapTimes:[],done:false,time:0,off:false,steerV:0,auto:pl.auto||false,gotStart:false,prevSh:false,prevC:false,block:false,pow:0,hold:0});
+Object.assign(pl,{x:sm.x,z:sm.z,y:sm.y,h:sm.h,vx:0,vz:0,vf:0,vl:0,drift:false,dd:0,dT:0,grip:13,gauge:0,boost:0,boostT:0,miniT:0,dEnd:-9,lastD:0,idx:sm.i,laps:-1,lat:0,cp:0,cps:[],lapStart:0,lapTimes:[],done:false,time:0,off:false,steerV:0,auto:pl.auto||false,gotStart:false,prevSh:false,prevC:false,block:false,pow:0,hold:0,retired:false,rb:0});
 camYaw=pl.h;rec=[];nextRec=0;gh.idx=sm.i;
 skidClear();for(const p of parts)p.l=0;raceT=0;cdT=0;startOK=false;resTimer=0;wrongT=0;lastBeep=-1;
 placeKart(plK,pl.x,pl.y,pl.z,pl.h,0,0,0,0);ghK.root.visible=false;
@@ -873,7 +873,6 @@ mp.R.presence({ph:pl.done?'done':'race',rd:mp.go,x:Math.round(pl.x*10)/10,z:Math
 function multiStand(){const rows=[];let meIn=false;for(const p of peersNow()){const pr=p.presence||{};if(p.sameTab){meIn=true;continue}if(pr.rd!==mp.go)continue;rows.push({me:0,n:String(pr.n||'플레이어').slice(0,12),fin:typeof pr.fin==='number'?pr.fin:null,rt:pr.rt===1,pg:+pr.pg||0,tm:pr.tm===1||pr.tm===2?pr.tm:0})}
 rows.push({me:1,n:myNick(),fin:pl.done&&!pl.retired?pl.time:null,rt:!!pl.retired,pg:plUnits(),tm:mp.tm||0});
 rows.sort((a,b)=>(a.fin!=null)!==(b.fin!=null)?(a.fin!=null?-1:1):a.fin!=null?a.fin-b.fin:a.rt!==b.rt?(a.rt?1:-1):b.pg-a.pg);return rows}
-function multiRetire(){pl.done=true;pl.retired=true;pl.time=raceT;state='finished';resTimer=1.6;msg('리타이어',2)}
 function multiAllDone(){const rows=multiStand();return rows.every(r=>r.fin!=null||r.rt)}
 function renderMultiResults(){const ul=$('#rMulti');ul.textContent='';const rows=multiStand(),team=mp.md==='team',done=rows.filter(r=>r.fin!=null||r.rt).length,all=done===rows.length,sc=teamPts(rows,false);
 rows.forEach((r,i)=>{const e=document.createElement('li');e.className=(r.me?'me ':'')+(team&&r.tm?'t'+r.tm:'');const x=[document.createElement('b'),document.createElement('span'),document.createElement('span'),document.createElement('span')];x[0].textContent=i+1;x[1].textContent=(team&&r.tm?TEAM[r.tm]+' · ':'')+r.n+(r.me?' (나)':'');x[2].className='tm';x[2].textContent=r.fin!=null?ft(r.fin):r.rt?'리타이어':'주행 중';x[3].className='dt';x[3].textContent=team&&r.fin!=null?`+${r.pt}점`:'';e.append(...x);ul.append(e)});
