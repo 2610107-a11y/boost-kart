@@ -88,7 +88,9 @@ input{font:700 16px "Gothic A1",sans-serif;min-height:44px;padding:8px 12px;bord
 <style>
 #hud{position:fixed;inset:0;pointer-events:none;color:var(--hud);font-family:"Black Han Sans","Gothic A1",sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.3)}
 #hud[hidden]{display:none}
-.tl{position:absolute;left:16px;top:10px;line-height:1.05}
+.tl{position:absolute;left:76px;top:10px;line-height:1.05}#hud.nopause .tl{left:16px}
+#pauseBtn{position:absolute;left:12px;top:12px;width:52px;height:52px;padding:0;border-radius:50%;background:rgba(0,0,0,.42);border:3px solid #fff;pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 2px 0 rgba(0,0,0,.45);cursor:pointer;touch-action:manipulation}
+#pauseBtn i{display:block;width:6px;height:18px;background:#fff;border-radius:2px}#pauseBtn[hidden]{display:none}
 .lap{font-size:clamp(30px,6vw,52px)}
 .lap b{font-weight:400;color:#ffd23f}
 #lt{font-size:clamp(18px,3.4vw,26px)}
@@ -120,6 +122,7 @@ input{font:700 16px "Gothic A1",sans-serif;min-height:44px;padding:8px 12px;bord
 body.touch .bc{bottom:178px;width:min(260px,58vw)}body.touch .slots small{display:none}body.touch .slots i{width:34px;height:34px;border-radius:9px}body.touch .gauge{height:14px}body.touch #sp{font-size:36px}
 </style>
 <div id="hud" hidden>
+  <button id="pauseBtn" type="button" aria-label="일시정지"><i></i><i></i></button>
   <div class="tl"><div class="lap">LAP <b id="lp">1</b>/<span id="lpn">3</span></div><div id="lt">00:00.00</div><div id="trk"></div><div id="mrank" style="font-size:clamp(22px,4vw,30px);color:#ffd23f;margin-top:4px;white-space:pre-line"></div></div>
   <div class="tr"><div id="tm">00:00.00</div><div id="tgt"></div><div id="laps"></div><canvas id="mini" width="320" height="320"></canvas></div>
   <div class="bc"><div class="slots"><i id="s1"></i><i id="s2"></i><small>Ctrl / X</small></div><div class="gauge" id="gg"><div id="gf"></div></div><div class="spd"><b id="sp">0</b><span>km/h</span></div></div>
@@ -689,10 +692,11 @@ const lapBest=Math.min(...pl.lapTimes),lk=`bkta2-lap-${cur.id}`,ob=store.get(lk,
 pl.newBest=nb;pl.prevBest=best?best.total:null;pl.srvKey=recKeyOf(cur.id,LAPS);pl.srvP=submitRun(pl.srvKey,pl.time,lapBest);
 if(nb){const data={total:pl.time,cps:pl.cps,laps:pl.lapTimes,g:rec};if(!store.set(recKey(),data)){data.g=[];store.set(recKey(),data)}}}
 function startRace(){initAudio();if(AC&&AC.state==='suspended')AC.resume();resetRun();state='count';cdT=0;
-$('#title').hidden=true;$('#detail').hidden=true;$('#multi').hidden=true;$('#res').hidden=true;$('#pause').hidden=true;$('#hud').hidden=false;$('#touch').hidden=!touchMode;try{document.activeElement.blur()}catch(e){}}
+$('#title').hidden=true;$('#detail').hidden=true;$('#multi').hidden=true;$('#res').hidden=true;$('#pause').hidden=true;$('#hud').hidden=false;$('#pauseBtn').hidden=!!mp.go;$('#hud').classList.toggle('nopause',!!mp.go);$('#touch').hidden=!touchMode;try{document.activeElement.blur()}catch(e){}}
 function toTitle(){state='title';resetRun();$('#detail').hidden=true;$('#res').hidden=true;$('#pause').hidden=true;$('#hud').hidden=true;$('#touch').hidden=true;$('#title').hidden=false;renderCards();if(AC)AC.resume()}
 let pausedFrom=null;
 function togglePause(){if(mp.go&&state!=='paused')return;if(state==='paused'){state=pausedFrom;$('#pause').hidden=true;if(AC)AC.resume()}else if(state==='race'||state==='count'){pausedFrom=state;state='paused';$('#pause').hidden=false;for(const k in keys)keys[k]=0;if(AC)AC.suspend()}}
+$('#pauseBtn').onclick=e=>{e.preventDefault();togglePause();try{e.currentTarget.blur()}catch(_){}};
 $('#go').onclick=startRace;$('#again').onclick=startRace;$('#toTitle').onclick=toTitle;$('#resume').onclick=togglePause;$('#restart').onclick=()=>{if(AC)AC.resume();startRace()};$('#quit').onclick=toTitle;
 function showResults(){showResults0();if(mp.go)renderMultiResults();else{$('#rTeam').hidden=true;$('#rWait').textContent=''}}
 function showResults0(){const mul=!!mp.go;$('#rMulti').hidden=!mul;$('#rRoom').hidden=!mul;$('#again').hidden=mul;$('#toTitle').hidden=mul;$('#toDetail').hidden=mul;if(mul)renderMultiResults();
